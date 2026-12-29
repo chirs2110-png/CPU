@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>哈利波特魔法學院警大分部 | Hogwarts - CPU Branch</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Noto+Serif+TC:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-navy: #0f172a;
+      --bg-navy-light: #1e293b;
+      --accent-burgundy: #7f1d1d;
+      --accent-burgundy-light: #991b1b;
+      --accent-gold: #d4af37;
+      --accent-gold-soft: #e5c76b;
+      --parchment: #f5efe6;
+      --parchment-dark: #e6dac6;
+      --text-light: #f8fafc;
+      --text-muted: #cbd5e1;
+      --text-dark: #1e293b;
+      --border-gold: rgba(212, 175, 55, 0.35);
+      --radius: 14px;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Noto Serif TC', serif;
+      background: linear-gradient(180deg, #0b1120 0%, var(--bg-navy) 45%, #161f33 100%);
+      color: var(--text-light);
+      line-height: 1.7;
+    }
+
+    /* 導覽列 */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-gold);
+    }
+    .nav-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0.9rem 1.25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      text-decoration: none;
+      color: var(--accent-gold-soft);
+      font-weight: 700;
+      font-size: 1.15rem;
+      letter-spacing: 0.5px;
+    }
+    .brand-icon { font-size: 1.5rem; }
+    nav ul {
+      display: flex;
+      list-style: none;
+      gap: 1.2rem;
+    }
+    nav a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.95rem;
+      transition: color 0.25s;
+    }
+    nav a:hover { color: var(--accent-gold-soft); }
+    .menu-toggle {
+      display: none;
+      background: none;
+      border: 1px solid var(--border-gold);
+      color: var(--accent-gold-soft);
+      padding: 0.35rem 0.65rem;
+      border-radius: 6px;
+      font-size: 1.2rem;
+      cursor: pointer;
+    }
+
+    /* 主視覺 Hero */
+    .hero {
+      padding: 5rem 1.25rem 4rem;
+      text-align: center;
+      background:
+        radial-gradient(circle at top center, rgba(127, 29, 29, 0.38), transparent 60%),
+        radial-gradient(circle at bottom right, rgba(212, 175, 55, 0.12), transparent 50%);
+      border-bottom: 1px solid var(--border-gold);
+    }
+    .hero-badge {
+      display: inline-block;
+      padding: 0.35rem 1rem;
+      border: 1px solid var(--border-gold);
+      border-radius: 999px;
+      color: var(--accent-gold-soft);
+      font-family: 'Cinzel', serif;
+      font-size: 0.8rem;
+      letter-spacing: 1.5px;
+      margin-bottom: 1.2rem;
+      background: rgba(15, 23, 42, 0.6);
+    }
+    .hero h1 {
+      font-size: clamp(1.9rem, 4.5vw, 3.2rem);
+      color: var(--parchment);
+      margin-bottom: 1rem;
+      text-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+    }
+    .hero p {
+      max-width: 720px;
+      margin: 0 auto 2rem;
+      color: var(--text-muted);
+      font-size: 1.05rem;
+    }
+    .btn-group {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .btn {
+      display: inline-block;
+      padding: 0.78rem 1.65rem;
+      border-radius: 999px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      border: none;
+      transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-burgundy), var(--accent-burgundy-light));
+      color: var(--parchment);
+      border: 1px solid var(--border-gold);
+      box-shadow: 0 6px 20px rgba(127, 29, 29, 0.45);
+    }
+    .btn-primary:hover { transform: translateY(-2px); }
+    .btn-secondary {
+      background: transparent;
+      color: var(--accent-gold-soft);
+      border: 1px solid var(--accent-gold);
+    }
+    .btn-secondary:hover {
+      background: rgba(212, 175, 55, 0.12);
+      transform: translateY(-2px);
+    }
+
+    /* 通用區塊 */
+    section {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 4rem 1.25rem;
+    }
+    .section-title {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+    .section-title h2 {
+      font-size: clamp(1.5rem, 3vw, 2.2rem);
+      color: var(--accent-gold-soft);
+      margin-bottom: 0.45rem;
+    }
+    .section-title p { color: var(--text-muted); font-size: 0.98rem; }
+
+    /* 卡片網格 */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.4rem;
+    }
+    .card {
+      background: rgba(30, 41, 59, 0.78);
+      border: 1px solid var(--border-gold);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      box-shadow: var(--shadow);
+      transition: transform 0.25s, border-color 0.25s;
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: var(--accent-gold-soft);
+    }
+    .card h3 {
+      color: var(--parchment);
+      font-size: 1.2rem;
+      margin-bottom: 0.5rem;
+    }
+    .card .meta {
+      color: var(--accent-gold-soft);
+      font-size: 0.88rem;
+      margin-bottom: 0.75rem;
+      display: block;
+    }
+    .card p, .card li {
+      color: var(--text-muted);
+      font-size: 0.93rem;
+    }
+    .card ul { padding-left: 1.2rem; margin-top: 0.6rem; }
+
+    /* 科系顏色標籤 */
+    .dept-badge {
+      display: inline-block;
+      padding: 0.2rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      margin-bottom: 0.75rem;
+    }
+    .dept-auror { background: rgba(127, 29, 29, 0.45); color: #fecaca; border: 1px solid #991b1b; }
+    .dept-forensic { background: rgba(30, 64, 175, 0.4); color: #bfdbfe; border: 1px solid #3b82f6; }
+    .dept-shield { background: rgba(161, 98, 7, 0.35); color: #fde68a; border: 1px solid #d4af37; }
+    .dept-intel { background: rgba(6, 95, 70, 0.4); color: #a7f3d0; border: 1px solid #10b981; }
+
+    /* 分類帽儀式 */
+    .sorting-box {
+      max-width: 780px;
+      margin: 0 auto;
+      background: linear-gradient(145deg, rgba(30, 41, 59, 0.9), rgba(15, 23, 42, 0.95));
+      border: 1px solid var(--accent-gold);
+      border-radius: var(--radius);
+      padding: 2rem;
+      box-shadow: var(--shadow);
+    }
+    .quiz-q { margin-bottom: 1.5rem; }
+    .quiz-q h4 { color: var(--parchment); margin-bottom: 0.65rem; font-size: 1.05rem; }
+    .quiz-options { display: grid; gap: 0.55rem; }
+    .quiz-options label {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.65rem 0.9rem;
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid rgba(212, 175, 55, 0.25);
+      border-radius: 8px;
+      cursor: pointer;
+      color: var(--text-muted);
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .quiz-options label:hover {
+      background: rgba(127, 29, 29, 0.25);
+      border-color: var(--accent-gold-soft);
+    }
+    .sorting-result {
+      margin-top: 1.5rem;
+      padding: 1.25rem;
+      border-radius: 10px;
+      background: rgba(127, 29, 29, 0.25);
+      border: 1px solid var(--accent-gold);
+      text-align: center;
+      display: none;
+    }
+
+    /* 學員註冊與頭貼創造器 */
+    .reg-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 1.75rem;
+    }
+    .form-group { margin-bottom: 1.1rem; }
+    .form-group label {
+      display: block;
+      margin-bottom: 0.4rem;
+      color: var(--accent-gold-soft);
+      font-size: 0.9rem;
+    }
+    .form-control {
+      width: 100%;
+      padding: 0.68rem 0.9rem;
+      border-radius: 8px;
+      border: 1px solid var(--border-gold);
+      background: #0f172a;
+      color: var(--parchment);
+      font-family: inherit;
+      font-size: 0.95rem;
+    }
+    .name-row { display: flex; gap: 0.5rem; }
+    .avatar-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(74px, 1fr));
+      gap: 0.55rem;
+      margin-top: 0.4rem;
+    }
+    .avatar-opt {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(212, 175, 55, 0.25);
+      border-radius: 10px;
+      padding: 0.5rem 0.25rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .avatar-opt span { font-size: 1.6rem; display: block; }
+    .avatar-opt small { font-size: 0.68rem; color: var(--text-muted); display: block; margin-top: 2px; }
+    .avatar-opt.active {
+      border-color: var(--accent-gold-soft);
+      background: rgba(127, 29, 29, 0.45);
+      transform: scale(1.04);
+    }
+
+    /* 學員名錄 */
+    .roster-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 1.1rem;
+      margin-top: 2rem;
+    }
+    .student-card {
+      background: rgba(30, 41, 59, 0.78);
+      border: 1px solid var(--border-gold);
+      border-radius: 12px;
+      padding: 1.1rem;
+      text-align: center;
+    }
+    .student-avatar {
+      font-size: 2.5rem;
+      margin-bottom: 0.45rem;
+      display: inline-flex;
+      width: 64px;
+      height: 64px;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: rgba(15, 23, 42, 0.85);
+      border: 2px solid var(--accent-gold);
+    }
+    .student-card h4 { color: var(--parchment); font-family: 'Cinzel', serif; font-size: 1.05rem; }
+    .student-card p { font-size: 0.84rem; color: var(--text-muted); margin-top: 0.35rem; }
+
+    /* 魔法生物 Emoji 頭像 */
+    .creature-icon {
+      font-size: 2.4rem;
+      margin-bottom: 0.5rem;
+      display: block;
+    }
+
+    /* 互動地圖 */
+    .map-layout {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+    .map-board {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.9rem;
+    }
+    .map-node {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border-gold);
+      border-radius: 12px;
+      padding: 1.1rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: left;
+    }
+    .map-node:hover, .map-node.active {
+      background: rgba(127, 29, 29, 0.38);
+      border-color: var(--accent-gold-soft);
+      transform: translateY(-2px);
+    }
+    .map-node strong { color: var(--parchment); display: block; margin-bottom: 0.25rem; }
+    .map-node span { color: var(--accent-gold-soft); font-size: 0.82rem; }
+    .map-detail {
+      background: var(--parchment);
+      color: var(--text-dark);
+      border: 2px solid var(--accent-gold);
+      border-radius: var(--radius);
+      padding: 1.6rem;
+      box-shadow: var(--shadow);
+    }
+    .map-detail h3 { color: var(--accent-burgundy); margin-bottom: 0.5rem; }
+    .map-detail p { color: #334155; font-size: 0.95rem; margin-bottom: 0.6rem; }
+
+    /* 頁尾 */
+    footer {
+      background: #090e1a;
+      border-top: 1px solid var(--border-gold);
+      padding: 3rem 1.25rem 2rem;
+      margin-top: 3rem;
+    }
+    .footer-grid {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 2rem;
+    }
+    footer h4 { color: var(--accent-gold-soft); margin-bottom: 0.85rem; }
+    footer p, footer a {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      text-decoration: none;
+      display: block;
+      margin-bottom: 0.45rem;
+    }
+    footer a:hover { color: var(--accent-gold-soft); }
+    .footer-bottom {
+      text-align: center;
+      color: #64748b;
+      font-size: 0.82rem;
+      margin-top: 2.2rem;
+      padding-top: 1.2rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    @media (max-width: 820px) {
+      .reg-grid, .map-layout { grid-template-columns: 1fr; }
+      nav ul {
+        display: none;
+        flex-direction: column;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: #0f172a;
+        padding: 1rem 1.25rem;
+        border-bottom: 1px solid var(--border-gold);
+      }
+      nav ul.open { display: flex; }
+      .menu-toggle { display: block; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 導覽列 -->
+  <header>
+    <div class="nav-container">
+      <a href="#top" class="brand">
+        <span class="brand-icon">🛡️</span>
+        <span>哈利波特魔法學院警大分部</span>
+      </a>
+      <button class="menu-toggle" aria-label="開啟選單" onclick="document.getElementById('navMenu').classList.toggle('open')">☰</button>
+      <nav>
+        <ul id="navMenu">
+          <li><a href="#departments">學院科系</a></li>
+          <li><a href="#sorting">分類帽儀式</a></li>
+          <li><a href="#register">學員報到</a></li>
+          <li><a href="#food">魔法美食</a></li>
+          <li><a href="#creatures">魔法生物</a></li>
+          <li><a href="#map">校園地圖</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero 區塊 -->
+  <section class="hero" id="top">
+    <div class="hero-badge">HOGWARTS SCHOOL OF WITCHCRAFT & WIZARDRY · CPU BRANCH</div>
+    <h1>歡迎來到 哈利波特魔法學院警大分部</h1>
+    <p>結合紀律、正義與奇幻魔法的秘密分院。在桃園龜山的樹人樓與大義樓之間，新一代的正氣師與鑑識巫師正在這裡接受溫柔而堅定的訓練。</p>
+    <div class="btn-group">
+      <a href="#sorting" class="btn btn-primary">🎩 開始分類帽分系儀式</a>
+      <a href="#register" class="btn btn-secondary">✨ 建立學員資料與頭貼</a>
+    </div>
+  </section>
+
+  <!-- 科系與課程 -->
+  <section id="departments">
+    <div class="section-title">
+      <h2>學院科系與課程安排</h2>
+      <p>四大特色科系，由帥氣又溫暖的英美系教官親自帶領</p>
+    </div>
+    <div class="grid">
+      <div class="card">
+        <span class="dept-badge dept-auror">正氣師作戰系 · Auror Tactics</span>
+        <h3>正氣師與黑魔法防禦系</h3>
+        <span class="meta">導師教官：Prof. Ethan Vance（溫暖堅定、實戰派）</span>
+        <p>專注於守護麻瓜與魔法界和平，培養臨危不亂的行動力與團隊默契。</p>
+        <ul>
+          <li>黑魔法防禦與擒拿術（週一）</li>
+          <li>護法咒與心理韌性訓練（週三）</li>
+          <li>飛天掃帚戰術巡邏（週五）</li>
+        </ul>
+      </div>
+      <div class="card">
+        <span class="dept-badge dept-forensic">魔藥鑑識系 · Arcane Forensics</span>
+        <h3>魔藥學與現場鑑識系</h3>
+        <span class="meta">導師教官：Prof. Julian Brooks（細心儒雅、幽默）</span>
+        <p>運用微光顯影咒與魔藥分析，讓每一個細微的線索都無所遁形。</p>
+        <ul>
+          <li>真理魔藥與痕跡檢驗（週二）</li>
+          <li>顯影咒與血跡型態分析（週四）</li>
+          <li>毒物學與解藥調和（週五）</li>
+        </ul>
+      </div>
+      <div class="card">
+        <span class="dept-badge dept-shield">法務結界系 · Aegis & Law</span>
+        <h3>魔法法規與防護結界系</h3>
+        <span class="meta">導師教官：Prof. Arthur Hale（溫厚可靠、講理）</span>
+        <p>將行政法、憲法精神與古老防護符文結合，成為制度最溫柔的後盾。</p>
+        <ul>
+          <li>魔法行政法與結界倫理（週一）</li>
+          <li>危機協調與群眾守護咒（週三）</li>
+          <li>跨界條約與國際巫師法（週四）</li>
+        </ul>
+      </div>
+      <div class="card">
+        <span class="dept-badge dept-intel">情報偵查系 · Shadow Intel</span>
+        <h3>奇獸情報與偵查科技系</h3>
+        <span class="meta">導師教官：Prof. Liam Mercer（冷靜帥氣、貼心）</span>
+        <p>結合預言水晶、數位追蹤與魔法生物夥伴，掌握先機、守護夥伴。</p>
+        <ul>
+          <li>無聲移形換影偵查術（週二）</li>
+          <li>加密羊皮紙與反追蹤（週三）</li>
+          <li>魔法生物協勤實務（週四）</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 分類帽儀式 -->
+  <section id="sorting">
+    <div class="section-title">
+      <h2>🎩 分類帽分系儀式</h2>
+      <p>深呼吸，回答三個問題，讓警大分部的分類帽為你指引最適合的科系</p>
+    </div>
+    <div class="sorting-box">
+      <div class="quiz-q">
+        <h4>1. 當夥伴在任務中遇到突發危險時，你的第一直覺是？</h4>
+        <div class="quiz-options">
+          <label><input type="radio" name="q1" value="auror" checked> 立刻衝到最前面施展鐵甲咒擋下危機</label>
+          <label><input type="radio" name="q1" value="forensic"> 觀察現場異常氣味與痕跡，找出敵人弱點</label>
+          <label><input type="radio" name="q1" value="shield"> 迅速啟動防護結界，確保周圍群眾安全撤離</label>
+          <label><input type="radio" name="q1" value="intel"> 聯繫空中貓頭鷹與夥伴，掌握敵方動向</label>
+        </div>
+      </div>
+      <div class="quiz-q">
+        <h4>2. 在大廳享受宵夜時，你最喜歡哪一種魔法點心？</h4>
+        <div class="quiz-options">
+          <label><input type="radio" name="q2" value="auror" checked> 溫熱辛辣的火焰薑汁奶油啤酒</label>
+          <label><input type="radio" name="q2" value="forensic"> 會隨心情變色的星空果凍布丁</label>
+          <label><input type="radio" name="q2" value="shield"> 滿滿肉桂香氣的金探子肉桂捲</label>
+          <label><input type="radio" name="q2" value="intel"> 提神醒腦的黑可可貓頭鷹餅乾</label>
+        </div>
+      </div>
+      <div class="quiz-q">
+        <h4>3. 你希望別人怎麼形容未來的你？</h4>
+        <div class="quiz-options">
+          <label><input type="radio" name="q3" value="auror" checked> 勇敢可靠、永遠站在正義第一線</label>
+          <label><input type="radio" name="q3" value="forensic"> 細膩理性、能還原每一份真相</label>
+          <label><input type="radio" name="q3" value="shield"> 溫暖安定、值得所有人信賴的守護者</label>
+          <label><input type="radio" name="q3" value="intel"> 機敏靈活、總能提前看見答案的智者</label>
+        </div>
+      </div>
+      <div style="text-align:center;">
+        <button class="btn btn-primary" onclick="runSortingHat()">🎩 戴上分類帽！</button>
+      </div>
+      <div class="sorting-result" id="sortingResult"></div>
+    </div>
+  </section>
+
+  <!-- 個人資料、頭貼創造與學員名錄 -->
+  <section id="register">
+    <div class="section-title">
+      <h2>學員報到與頭貼創造</h2>
+      <p>選擇帥氣的英文名字與可愛的魔法頭貼，加入後即可在下方名錄看到所有人分到的科系</p>
+    </div>
+
+    <div class="reg-grid">
+      <div class="card">
+        <h3>填寫學員資料</h3>
+        <div class="form-group">
+          <label for="studentName">英文名字（英美劇帥氣風格）</label>
+          <div class="name-row">
+            <input type="text" id="studentName" class="form-control" placeholder="例如：Lucas Bennett" />
+            <button type="button" class="btn btn-secondary" style="white-space:nowrap;padding:0.5rem 1rem;" onclick="randomEnglishName()">🎲 隨機</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="studentDept">分屬科系</label>
+          <select id="studentDept" class="form-control">
+            <option value="正氣師與黑魔法防禦系">正氣師與黑魔法防禦系</option>
+            <option value="魔藥學與現場鑑識系">魔藥學與現場鑑識系</option>
+            <option value="魔法法規與防護結界系">魔法法規與防護結界系</option>
+            <option value="奇獸情報與偵查科技系">奇獸情報與偵查科技系</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="studentQuote">一句給學院的話</label>
+          <input type="text" id="studentQuote" class="form-control" placeholder="例如：願守護身邊每一個重要的人" />
+        </div>
+        <button class="btn btn-primary" style="width:100%;" onclick="addStudent()">✨ 完成報到並公開於名錄</button>
+      </div>
+
+      <div class="card">
+        <h3>創造你的專屬頭貼</h3>
+        <p style="margin-bottom:0.75rem;">可選擇男/女巫師，或學院內 9 種可愛的魔法生物：</p>
+        <div class="avatar-grid" id="avatarGrid"></div>
+      </div>
+    </div>
+
+    <h3 style="margin-top:3rem; color:var(--accent-gold-soft); text-align:center;">📜 警大分部學員分系名錄</h3>
+    <div class="roster-grid" id="rosterGrid"></div>
+  </section>
+
+  <!-- 魔法美食 -->
+  <section id="food">
+    <div class="section-title">
+      <h2>魔法美食與學院環境</h2>
+      <p>下課後與同學在溫暖燈火下分享熱騰騰的魔法餐點</p>
+    </div>
+    <div class="grid">
+      <div class="card">
+        <h3>🍺 溫熱奶油啤酒（警大特調）</h3>
+        <p>微甜焦糖與暖薑香氣，寒流來襲時在餐廳喝上一杯，整個人都會暖起來。</p>
+      </div>
+      <div class="card">
+        <h3>🥐 金探子肉桂捲</h3>
+        <p>酥脆金黃的外皮淋上暖金糖霜，是早晨早點名後最受歡迎的療癒早餐。</p>
+      </div>
+      <div class="card">
+        <h3>🍲 翡翠藥草燉牛肉</h3>
+        <p>由魔藥學教授協助調味的溫補燉菜，吃下去據說能恢復滿滿的體力與專注力。</p>
+      </div>
+      <div class="card">
+        <h3>🕯️ 星空交誼廳與暖爐</h3>
+        <p>挑高的深藍色星象天花板、暗紅色絲絨沙發與永不熄滅的溫暖壁爐，隨時歡迎來散步放鬆。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 魔法生物圖鑑（9種） -->
+  <section id="creatures">
+    <div class="section-title">
+      <h2>魔法生物圖鑑（共 9 種）</h2>
+      <p>這些可愛又忠誠的夥伴也都在「學員頭貼創造器」中等你選擇</p>
+    </div>
+    <div class="grid" id="creaturesGrid"></div>
+  </section>
+
+  <!-- 校園互動地圖 -->
+  <section id="map">
+    <div class="section-title">
+      <h2>警大分部魔法地圖導覽</h2>
+      <p>點擊中央警察大學各棟建築，探索對應的魔法設施</p>
+    </div>
+    <div class="map-layout">
+      <div class="map-board" id="mapBoard"></div>
+      <div class="map-detail" id="mapDetail">
+        <h3>樹人樓 · 魔法法規與大禮堂</h3>
+        <p><strong>對應建築：</strong>中央警察大學 樹人樓</p>
+        <p>這裡是學院的行政與儀式核心，每年新生的分類帽儀式與重要聚會都在此舉行，長桌上永遠備有溫熱紅茶與點心。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 頁尾 -->
+  <footer>
+    <div class="footer-grid">
+      <div>
+        <h4>哈利波特魔法學院警大分部</h4>
+        <p>地址：33304 桃園市龜山區大崗里樹人路56號</p>
+        <p>聯絡電話：<a href="tel:033282321" style="display:inline;">03-328-2321</a></p>
+        <p>魔法貓頭鷹信箱：<a href="mailto:owlpost@cpu.edu.tw" style="display:inline;">owlpost@cpu.edu.tw</a></p>
+      </div>
+      <div>
+        <h4>官方網站與重要連結</h4>
+        <a href="https://www.cpu.edu.tw/" target="_blank" rel="noopener">🏛️ 中央警察大學官方網站</a>
+        <a href="https://www.facebook.com/cpupolice/" target="_blank" rel="noopener">📘 中央警察大學 Facebook 專頁</a>
+        <a href="https://www.instagram.com/explore/tags/%E4%B8%AD%E5%A4%AE%E8%AD%A6%E5%AF%9F%E5%A4%A7%E5%AD%B8/" target="_blank" rel="noopener">📸 Instagram 警大校園標籤</a>
+        <a href="https://www.youtube.com/results?search_query=%E4%B8%AD%E5%A4%AE%E8%AD%A6%E5%AF%9F%E5%A4%A7%E5%AD%B8" target="_blank" rel="noopener">▶️ YouTube 警大影音頻道</a>
+      </div>
+      <div>
+        <h4>學院守則</h4>
+        <p>以良善為盾、以理性為燈，溫柔而堅定地守護每一份日常與和平。</p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      © 2026 哈利波特魔法學院警大分部 | 粉絲創意互動網頁（非官方網站）
+    </div>
+  </footer>
+
+  <script>
+    const englishNames = [
+      "Lucas Bennett", "Sebastian Hayes", "Clara Sterling", "Julian Mercer",
+      "Elena Vance", "Owen Callahan", "Audrey Whitman", "Nathaniel Brooks",
+      "Milo Whitaker", "Hannah Caldwell", "Theo Langford", "Chloe Sinclair"
+    ];
+
+    const creatures = [
+      { id: "phoenix", emoji: "🔥", name: "鳳凰", desc: "象徵重生與守護，歌聲能帶給疲憊的學員力量與勇氣。" },
+      { id: "niffler", emoji: "🦫", name: "玻璃獸", desc: "最愛閃閃發亮的警徽與金幣，也是校園裡的尋寶小幫手。" },
+      { id: "hippogriff", emoji: "🦅", name: "鷹馬", desc: "驕傲又忠誠的飛行夥伴，只要先禮貌鞠躬就能成為好友。" },
+      { id: "owl", emoji: "🦉", name: "雪鴞貓頭鷹", desc: "負責在樹人樓與各棟宿舍之間準時傳遞信件與宵夜通知。" },
+      { id: "bowtruckle", emoji: "🌿", name: "木精", desc: "害羞可愛的樹林守護者，常躲在警大校園的綠樹梢上。" },
+      { id: "unicorn", emoji: "🦄", name: "獨角獸", desc: "代表純淨與善良，只會親近心靈溫柔誠懇的魔法學員。" },
+      { id: "dragon", emoji: "🐉", name: "挪威脊背龍（迷你）", desc: "性格熱情但其實很愛撒嬌，喜歡待在暖烘烘的壁爐邊。" },
+      { id: "cat", emoji: "🐈‍⬛", name: "黑貓魔寵", desc: "夜間巡邏的最佳搭檔，直覺敏銳又喜歡被摸下巴。" },
+      { id: "mooncalf", emoji: "🐾", name: "月癡獸", desc: "有著圓滾滾的大眼睛，喜歡在滿月夜晚於操場跳可愛的舞。" }
+    ];
+
+    const avatars = [
+      { emoji: "🧙‍♂️", label: "男巫師" },
+      { emoji: "🧙‍♀️", label: "女巫師" },
+      ...creatures.map(c => ({ emoji: c.emoji, label: c.name }))
+    ];
+
+    const campusBuildings = [
+      {
+        name: "樹人樓",
+        magic: "魔法法規與大禮堂",
+        desc: "這裡是學院的行政與儀式核心，每年新生的分類帽儀式與重要聚會都在此舉行，長桌上永遠備有溫熱紅茶與點心。"
+      },
+      {
+        name: "大義樓",
+        magic: "黑魔法防禦與戰術廳",
+        desc: "正氣師作戰系的主場，充滿著帥氣的訓練氛圍，教官常在此指導鐵甲咒與團隊護衛陣型。"
+      },
+      {
+        name: "研究大樓",
+        magic: "魔藥學與現場鑑識室",
+        desc: "充滿溫和草藥香與微光儀器的實驗空間，每一罐魔藥與每一道顯影咒都用來守護真相。"
+      },
+      {
+        name: "圖書館",
+        magic: "萬應藏書閣",
+        desc: "深藍色調與暖黃檯燈交織的安靜殿堂，藏有魔法行政法典、偵查實錄與神秘的古書區。"
+      },
+      {
+        name: "警技館",
+        magic: "決鬥俱樂部與體能場",
+        desc: "培養勇氣與身體素質的地方，週末還會舉辦溫馨又熱血的友誼魔杖對決賽。"
+      },
+      {
+        name: "學生宿舍",
+        magic: "星空交誼廳",
+        desc: "結束一天課程後最溫暖的避風港，暗紅色沙發與壁爐火光陪伴每位學員聊天、聽音樂與休息。"
+      }
+    ];
+
+    const defaultStudents = [
+      { name: "Julian Brooks", dept: "魔藥學與現場鑑識系", avatar: "🦉", quote: "真相總是藏在溫柔的細節裡。" },
+      { name: "Ethan Vance", dept: "正氣師與黑魔法防禦系", avatar: "🔥", quote: "別怕，我會站在你前面。" },
+      { name: "Clara Sterling", dept: "魔法法規與防護結界系", avatar: "🦄", quote: "願所有良善都被好好守護。" },
+      { name: "Liam Mercer", dept: "奇獸情報與偵查科技系", avatar: "🐈‍⬛", quote: "夜再黑，星光也會指路。" },
+      { name: "Audrey Whitman", dept: "魔藥學與現場鑑識系", avatar: "🧙‍♀️", quote: "今天也來喝杯熱奶油啤酒吧！" },
+      { name: "Owen Callahan", dept: "正氣師與黑魔法防禦系", avatar: "🦅", quote: "隨時準備好迎接下一場冒險。" }
+    ];
+
+    let selectedAvatar = "🧙‍♂️";
+    const STORAGE_KEY = "cpu_hogwarts_students_v1";
+
+    function getStudents() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try { return JSON.parse(saved); } catch (e) {}
+      }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(defaultStudents));
+      return defaultStudents;
+    }
+
+    function renderAvatars() {
+      const grid = document.getElementById("avatarGrid");
+      grid.innerHTML = avatars.map((a, idx) => `
+        <div class="avatar-opt ${a.emoji === selectedAvatar ? 'active' : ''}" onclick="selectAvatar('${a.emoji}', this)">
+          <span>${a.emoji}</span>
+          <small>${a.label}</small>
+        </div>
+      `).join("");
+    }
+
+    function selectAvatar(emoji, el) {
+      selectedAvatar = emoji;
+      document.querySelectorAll(".avatar-opt").forEach(item => item.classList.remove("active"));
+      el.classList.add("active");
+    }
+
+    function randomEnglishName() {
+      const pick = englishNames[Math.floor(Math.random() * englishNames.length)];
+      document.getElementById("studentName").value = pick;
+    }
+
+    function deptBadgeClass(dept) {
+      if (dept.includes("正氣師")) return "dept-auror";
+      if (dept.includes("魔藥")) return "dept-forensic";
+      if (dept.includes("法規")) return "dept-shield";
+      return "dept-intel";
+    }
+
+    function renderRoster() {
+      const list = getStudents();
+      const grid = document.getElementById("rosterGrid");
+      grid.innerHTML = list.map(s => `
+        <div class="student-card">
+          <div class="student-avatar">${s.avatar}</div>
+          <h4>${s.name}</h4>
+          <span class="dept-badge ${deptBadgeClass(s.dept)}" style="margin:0.4rem 0 0.25rem;">${s.dept}</span>
+          <p>${s.quote || "很高興成為警大分部的一員！"}</p>
+        </div>
+      `).join("");
+    }
+
+    function addStudent() {
+      const nameInput = document.getElementById("studentName");
+      const name = nameInput.value.trim() || englishNames[Math.floor(Math.random() * englishNames.length)];
+      const dept = document.getElementById("studentDept").value;
+      const quote = document.getElementById("studentQuote").value.trim() || "願正義與溫柔常伴左右。";
+
+      const list = getStudents();
+      list.unshift({ name, dept, avatar: selectedAvatar, quote });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+
+      nameInput.value = "";
+      document.getElementById("studentQuote").value = "";
+      renderRoster();
+      document.getElementById("rosterGrid").scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    function runSortingHat() {
+      const counts = { auror: 0, forensic: 0, shield: 0, intel: 0 };
+      ["q1", "q2", "q3"].forEach(q => {
+        const checked = document.querySelector(`input[name="${q}"]:checked`);
+        if (checked) counts[checked.value]++;
+      });
+      const winner = Object.keys(counts).reduce((a, b) => counts[a] >= counts[b] ? a : b);
+      const map = {
+        auror: { name: "正氣師與黑魔法防禦系", desc: "你擁有令人安心的勇氣與行動力，總是願意挺身而出保護大家！" },
+        forensic: { name: "魔藥學與現場鑑識系", desc: "你心思細膩、觀察力過人，總能從微小的線索中找到真相。" },
+        shield: { name: "魔法法規與防護結界系", desc: "你溫厚、穩定且值得信賴，是團隊裡最堅固溫暖的後盾。" },
+        intel: { name: "奇獸情報與偵查科技系", desc: "你聰慧靈活、直覺敏銳，最適合與魔法生物夥伴一同守護先機。" }
+      };
+      const res = map[winner];
+      const box = document.getElementById("sortingResult");
+      box.style.display = "block";
+      box.innerHTML = `
+        <h3 style="color:var(--accent-gold-soft); margin-bottom:0.4rem;">🎩 分類帽高喊：「${res.name}！」</h3>
+        <p style="color:var(--parchment); margin-bottom:0.8rem;">${res.desc}</p>
+        <button class="btn btn-secondary" onclick="applyDept('${res.name}')">將此科系帶入學員報到表單</button>
+      `;
+    }
+
+    function applyDept(deptName) {
+      document.getElementById("studentDept").value = deptName;
+      document.getElementById("register").scrollIntoView({ behavior: "smooth" });
+    }
+
+    function renderCreatures() {
+      document.getElementById("creaturesGrid").innerHTML = creatures.map(c => `
+        <div class="card">
+          <span class="creature-icon">${c.emoji}</span>
+          <h3>${c.name}</h3>
+          <p>${c.desc}</p>
+        </div>
+      `).join("");
+    }
+
+    function renderMap() {
+      const board = document.getElementById("mapBoard");
+      board.innerHTML = campusBuildings.map((b, i) => `
+        <button class="map-node ${i === 0 ? 'active' : ''}" onclick="showBuilding(${i}, this)">
+          <strong>${b.name}</strong>
+          <span>${b.magic}</span>
+        </button>
+      `).join("");
+    }
+
+    function showBuilding(idx, el) {
+      document.querySelectorAll(".map-node").forEach(n => n.classList.remove("active"));
+      el.classList.add("active");
+      const b = campusBuildings[idx];
+      document.getElementById("mapDetail").innerHTML = `
+        <h3>${b.name} · ${b.magic}</h3>
+        <p><strong>對應建築：</strong>中央警察大學 ${b.name}</p>
+        <p>${b.desc}</p>
+      `;
+    }
+
+    // 初始化
+    renderAvatars();
+    renderRoster();
+    renderCreatures();
+    renderMap();
+  </script>
+</body>
+</html>
